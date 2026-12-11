@@ -282,13 +282,21 @@ function rockMaterial(ctx, roughness) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 tw=pow(abs(normalize(vRN)),vec3(4.));tw/=tw.x+tw.y+tw.z;
         vec2 s=vec2(.07,.14);
-        float rh=dot(vec3(texture2D(uRock,vRP.yz*s+vRO).r,texture2D(uRock,vRP.zx*s+vRO.yx).r,texture2D(uRock,vRP.xy*s+vRO).r),tw);
-        rh=rh*rh;
-        diffuseColor.rgb*=.62+rh*.75;`)
+        vec2 ua=vRP.yz*s+vRO,ub=vRP.zx*s+vRO.yx,uc=vRP.xy*s+vRO;
+        // сколько текселей карты приходится на пиксель: чем дальше камень, тем больше
+        float tpp=length(fwidth(vRP))*.14*2048.;
+        // мелкую деталь гасим, пока она не стала мельче пикселя — иначе она мерцает при движении
+        float fine=1.-smoothstep(1.5,6.,tpp);
+        // рельеф берём с более грубого мипа: его производные гладкие, без «песка» по квадам 2×2
+        float rh=dot(vec3(texture2D(uRock,ua,2.).r,texture2D(uRock,ub,2.).r,texture2D(uRock,uc,2.).r),tw);
+        float ra=dot(vec3(texture2D(uRock,ua,.75).r,texture2D(uRock,ub,.75).r,texture2D(uRock,uc,.75).r),tw);
+        float avg=.42;
+        ra=mix(avg,ra,.35+.65*fine);
+        diffuseColor.rgb*=.66+ra*ra*.7;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {vec2 dH=vec2(dFdx(rh),dFdy(rh));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
          vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
-         vec3 gr=sign(det)*(dH.x*r1+dH.y*r2);normal=normalize(abs(det)*normal-gr*.8);}`);
+         vec3 gr=sign(det)*(dH.x*r1+dH.y*r2);normal=normalize(abs(det)*normal-gr*(.55*fine));}`);
   };
   return mat;
 }
