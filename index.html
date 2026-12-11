@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сквозь Вселенную</title>
+<meta name="claude:search" content="Космический лендинг вымышленного агентства межзвёздных экспедиций. При прокрутке камера пролетает над спиральной галактикой, мимо звезды с короной, лавового мира, планеты с океанами и огнями городов, пустынного мира с кратерами, через пояс астероидов, к газовым гигантам с кольцами и лунами, а в конце уходит в гиперпрыжок. Реалистичная 3D-сцена на Three.js с шейдерами и свечением.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<div class="flash" id="flash"></div>
+<div class="bar" id="bar"></div>
+<div class="loader" id="loader"><div class="ring"></div><span id="loadtxt">Прогреваем двигатели…</span></div>
+
+<nav>
+  <a class="logo" href="#top"><i></i>Горизонт</a>
+  <ul>
+    <li><a class="l" href="#galaxy">Старт</a></li>
+    <li><a class="l" href="#gorn">Маршрут</a></li>
+    <li><a class="l" href="#how">Как летим</a></li>
+    <li><a class="l" href="#jump">Прыжок</a></li>
+  </ul>
+</nav>
+<div class="jui" id="jui" role="status" aria-live="polite"><span id="jphase"></span><b id="jspeed"></b></div>
+<section class="arrive card" id="arrive" aria-label="Система выхода"></section>
+<div class="hud" aria-hidden="true"><span id="where">Стартовая орбита</span><b id="ly">0 св. лет</b></div>
+<ol class="dots" id="dots" aria-label="Остановки маршрута"></ol>
+
+<main id="main">
+  <section class="stop hero" id="top" data-name="Стартовая орбита">
+    <h1 class="rv">Сквозь<br>Вселенную</h1>
+    <p class="rv">Экспедиции за край известного космоса: девять миров, пояс астероидов и гиперпрыжок. Просто прокручивайте страницу, корабль уже на стартовой орбите.</p>
+    <div class="row rv">
+      <a class="btn" href="#galaxy">Начать полёт</a>
+      <a class="btn ghost" href="#gorn">Маршрут</a>
+    </div>
+    <div class="hint"><b></b>листайте вниз</div>
+  </section>
+
+  <section class="stop r" id="galaxy" data-name="Спираль Тиары">
+    <div class="card rv">
+      <span class="tag">Точка отправления</span>
+      <h2>Спираль Тиары</h2>
+      <p>Сто сорок миллиардов солнц, два рукава и сердце, которое светит ярче целых созвездий. Мы покидаем галактику по краю рукава и берём курс на звезду Тиара.</p>
+    </div>
+  </section>
+
+  <section class="stop r" id="tiara" data-name="Звезда Тиара">
+    <div class="card rv">
+      <span class="tag" style="--t:#ffb36b">Звезда системы</span>
+      <h2>Тиара</h2>
+      <p>Жёлто-оранжевая звезда с бурлящей поверхностью и короной, которая тянется на миллионы километров. Вокруг неё восемь миров, к каждому из которых мы заглянем.</p>
+      <dl><div><dt>Температура</dt><dd>5 400 K</dd></div><div><dt>Возраст</dt><dd>4,1 млрд лет</dd></div><div><dt>Миров</dt><dd>8</dd></div></dl>
+    </div>
+  </section>
+
+  <div id="route"></div>
+
+  <section class="stop c" id="how" data-name="Глубокий космос">
+    <div class="wide">
+      <h2 class="rv">Как мы летим</h2>
+      <div class="steps">
+        <div class="rv"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div><h3>Курс</h3><p>Навигатор прокладывает маршрут по гравитационным течениям между звёздами.</p></div>
+        <div class="rv" style="transition-delay:.15s"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div><h3>Разгон</h3><p>Двигатель сжимает пространство перед носом корабля, и звёзды вытягиваются в нити.</p></div>
+        <div class="rv" style="transition-delay:.3s"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg></div><h3>Выход</h3><p>Вспышка, тишина, и в иллюминаторе новое небо в тысячах световых лет от старта.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop final" id="jump" data-name="Гиперпрыжок">
+    <h2 class="rv">Готовы<br>к прыжку?</h2>
+    <p class="rv">Двигатели прогреты, звёзды уже тянутся в линии. Осталось нажать одну кнопку.</p>
+    <div class="row rv"><button class="btn" id="go" type="button">Совершить прыжок</button></div>
+  </section>
+</main>
+<footer>
+  <span>Горизонт · межзвёздные экспедиции</span>
+  <span class="credits">Карты планет и Млечного Пути: Solar System Scope. Туманности: ESA/Webb, NASA &amp; CSA, STScI; NASA, ESA, Hubble Heritage Team. Лицензия CC BY 4.0</span>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
